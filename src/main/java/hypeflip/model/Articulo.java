@@ -1,4 +1,4 @@
-package hypeflip.domain;
+package hypeflip.model;
 
 import java.time.LocalDate;
 
@@ -8,16 +8,19 @@ public class Articulo{
     private String marca;
     private double precioAdquisicion;
     private LocalDate fechaAdquisicion;
-    private String estado; //Solo debe admitir los valores de texto: "STOCK" o "SOLD"
-    
+    private EstadoArticulo estado; //Solo debe admitir los valores de texto: "STOCK" o "SOLD"
+    private Categoria categoria;
+
     public Articulo(String sku, String nombre, String marca, double precioAdquisicion, LocalDate fechaAdquisicion,
-            String estado) {
+            EstadoArticulo estado, Categoria categoria) {
+        //EstadoArticulo.SOLD, permite colocar el estado directamente
         this.sku = sku;
         this.nombre = nombre;
         this.marca = marca;
         this.precioAdquisicion = precioAdquisicion;
         this.fechaAdquisicion = fechaAdquisicion;
         this.estado = estado;
+        this.categoria = categoria;
     }
 
     public String getSku() {
@@ -64,19 +67,30 @@ public class Articulo{
         }
     }
 
-    public String getEstado() {
+    public EstadoArticulo getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoArticulo estado) {
         this.estado = estado;
     }
 
-    @Override
-    public String toString() {
-        return "Articulo [sku=" + sku + ", nombre=" + nombre + ", marca=" + marca + ", precioAdquisicion="
-                + precioAdquisicion + ", fechaAdquisicion=" + fechaAdquisicion + ", estado=" + estado + "]";
+    public Categoria getCategoria() {
+        return categoria;
     }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
+    @Override
+    public String toString() { //format es igual que formatted
+        // return "%s | %s | %s | %.2f € | %s | %s | %s".formatted(sku, nombre, marca, precioAdquisicion, fechaAdquisicion, estado, categoria.getNombre());
+        return String.format("%s | %s | %s | %.2f € | %s | %s | %s",
+                sku, nombre, marca, precioAdquisicion, fechaAdquisicion, estado, categoria.getNombre());
+    }
+
+    
     
     
 

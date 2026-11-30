@@ -2,7 +2,7 @@ package hypeflip.app;
 
 import java.time.LocalDate;
 
-import hypeflip.domain.Articulo;
+import hypeflip.model.Articulo;
 
 public class Main {
     public static void main(String[] args) {

@@ -58,6 +58,11 @@ public class TiendaController {
         if (categoria == null){
             return false;
         }
+        if (articuloDAO.buscarPorSKU(sku) != null){
+            // Articulo YA EXISTE
+            return false;
+        }
+
         Articulo nuevo = new Articulo(
             sku, 
             nombre,
@@ -74,7 +79,6 @@ public class TiendaController {
                                      double precioAdquisicion, int idCategoria){
         return registrarArticulo(sku, nombre, marca, precioAdquisicion, idCategoria, LocalDate.now());
     }
-    //Sobrecarga de métodos, sirve para cuándo vende en el mismo día. (Lo de arriba)
 
     public List<Articulo> listarArticulos(){
         return articuloDAO.listarTodos();
@@ -88,14 +92,13 @@ public class TiendaController {
             }
         }
         return articulosEnStock;
-            }
+    }
 
-    public boolean eliminarArticulo (String sku){
+    public boolean eliminarArticulo(String sku){
         return articuloDAO.eliminar(sku);
     }
-    //Los métodos van en el controller 
 
-     public boolean venderArticulo(String sku, double precioVenta, LocalDate fechaVenta){
+    public boolean venderArticulo(String sku, double precioVenta, LocalDate fechaVenta){
         Articulo articulo = articuloDAO.buscarPorSKU(sku);
         if (articulo == null || articulo.getEstado() == EstadoArticulo.SOLD){
             return false;
@@ -103,31 +106,32 @@ public class TiendaController {
         if (precioVenta <= 0){
             return false;
         }
-        if(fechaVenta == null || fechaVenta.isAfter(LocalDate.now()) || fechaVenta.isBefore(articulo.getFechaAdquisicion())){
-            return false;
+        if (fechaVenta == null || fechaVenta.isAfter(LocalDate.now()) ||
+            fechaVenta.isBefore(articulo.getFechaAdquisicion())){
+                return false;
         }
         articulo.setEstado(EstadoArticulo.SOLD);
         articuloDAO.actualizar(articulo);
-        //Si no se coloca el actualizar, es como si no se hubiese hecho nada pq no se guarda en la base de datos.
 
-        //Calcular el nuevo id
-        // Funciona solo si no elimino filas intermedias = int id = ventaDAO.listarTodas().size() +1
-        int id = ventaDAO.listarTodas().getLast().getId() + 1;
+        // Calcular el nuevo id
+        int id = ventaDAO.listarTodas().size() + 1;
+        //int id = ventaDAO.listarTodas().getLast().getId() + 1;
 
-        Venta nueva = new Venta(0, articulo, precioVenta, fechaVenta);
+        Venta nueva = new Venta(id, articulo, precioVenta, fechaVenta);
         ventaDAO.insertar(nueva);
         return true;
     }
 
-     public List<Venta> listarVentas(){
+    public List<Venta> listarVentas(){
         return ventaDAO.listarTodas();
     }
 
     public double calcularBeneficioTotal(){
         double beneficioTotal = 0.0;
         for(Venta venta : ventaDAO.listarTodas()){
-            beneficioTotal += venta.getPrecioVenta() - venta.getBeneficio();
+            beneficioTotal += venta.getBeneficio();
         }
         return beneficioTotal;
     }
+
 }
